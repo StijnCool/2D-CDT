@@ -34,5 +34,5 @@ def seed(t):
     raise NotImplementedError
 
 
-def sweep(adjacency, time_location, T, n_moves):
+def sweep(adjacency, time_location, T, left, right, future, past, n_moves):
     raise NotImplementedError

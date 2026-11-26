@@ -154,4 +154,4 @@ class Triangulation:
 
     def perform_sweep(self, n_moves):
         ''' Perfoms a single sweep of n_moves moves on the configuration. '''
-        return moves.sweep(self.adjacency, self.time_location, self.T, n_moves)
+        return moves.sweep(self.adjacency, self.time_location, self.T, self.left, self.right, self.future, self.past, n_moves)
