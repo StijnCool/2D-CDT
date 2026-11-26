@@ -17,11 +17,6 @@ def neighbours_in_slice(adjacency, time_location, v, t):
     raise NotImplementedError
 
 
-def common_neighbour_in_slice(adjacency, time_location, x, y, t):
-    ''' Returns the vertex in slice t that is adjacent to x and y simultaneously. '''
-    raise NotImplementedError
-
-
 def count_degree4(adjacency):
     ''' Returns the number of degree 4 vertices. '''
     raise NotImplementedError
