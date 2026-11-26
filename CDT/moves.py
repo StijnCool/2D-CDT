@@ -1,24 +1,27 @@
 
-''' Sets adjacency[i,j] = adjacency[j,i] = 1. '''
+
 def add_edge(adjacency, i, j):
+    ''' Sets adjacency[i,j] = adjacency[j,i] = 1. '''
     raise NotImplementedError
 
 
-''' Sets adjacency[i,j] = adjacency[j,i] = 0. '''
 def remove_edge(adjacency, i, j):
+    ''' Sets adjacency[i,j] = adjacency[j,i] = 0. '''
     raise NotImplementedError
 
 
-''' Returns the neighbours of vertex v in slice t. '''
 def neighbours_in_slice(adjacency, time_location, v, t):
+    ''' Returns the neighbours of vertex v in slice t. '''
     raise NotImplementedError
 
 
 def common_neighbour_in_slice(adjacency, time_location, x, y, t):
+    ''' Returns the vertex in slice t that is adjacent to x and y simultaneously. '''
     raise NotImplementedError
 
 
 def count_degree4(adjacency):
+    ''' Returns the number of degree 4 vertices. '''
     raise NotImplementedError
 
 

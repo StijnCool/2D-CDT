@@ -1,5 +1,5 @@
 import numpy as np
-import moves
+from . import moves
 
 class Triangulation:
     def __init__(self, N, T):
@@ -19,21 +19,21 @@ class Triangulation:
         self.time_location = np.zeros(N, dtype=np.int64)
 
 
+    def _build_flat_torus(self):
         ''' Builds the initial configuration. '''
-        def _build_flat_torus(self):
-            raise NotImplementedError
+        raise NotImplementedError
 
 
+    def spatial_slice_lengths(self):
         ''' Returns an array of length T containing the number of vertices in each time slice. '''
-        def spatial_slice_lengths(self):
-            raise NotImplementedError
+        raise NotImplementedError
 
 
+    def check_consistency(self):
         ''' Check whether the current configuration has the topology of a torus using Euler's characteristic. Might add other consistency checks later. '''
-        def check_consistency(self):
-            raise NotImplementedError
+        raise NotImplementedError
 
 
+    def perform_sweep(self, n_moves):
         ''' Perfoms a single sweep of n_moves moves on the configuration. '''
-        def perform_sweep(self, n_moves):
-            return moves.sweep(self.adjacency, self.time_location, self.T, n_moves)
+        return moves.sweep(self.adjacency, self.time_location, self.T, n_moves)
