@@ -2,12 +2,14 @@
 
 def add_edge(adjacency, i, j):
     ''' Sets adjacency[i,j] = adjacency[j,i] = 1. '''
-    raise NotImplementedError
+    adjacency[i,j] = 1
+    adjacency[j,i] = 1
 
 
 def remove_edge(adjacency, i, j):
     ''' Sets adjacency[i,j] = adjacency[j,i] = 0. '''
-    raise NotImplementedError
+    adjacency[i,j] = 0
+    adjacency[j,i] = 0
 
 
 def neighbours_in_slice(adjacency, time_location, v, t):
