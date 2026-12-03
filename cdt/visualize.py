@@ -18,7 +18,7 @@ def ordered_slices(triangulation):
     return slices
 
 
-def initial_positions(triangulation, torus_radius_scale = 3):
+def initial_positions(triangulation, torus_radius_scale = 5):
     ''' Before relaxation we start with the triangulation bent in the shape of a torus with circumference L_t for slice t. '''
     slices = ordered_slices(triangulation)
     slice_lengths = triangulation.spatial_slice_lengths()
