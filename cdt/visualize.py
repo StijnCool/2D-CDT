@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+import os
 
 
 def ordered_slices(triangulation):
@@ -68,7 +69,32 @@ def triangle_list(triangulation):
     return up_triangles, down_triangles
 
 
-def plot_triangulation(triangulation, filename=None, do_relaxation=True):
+def export_obj(triangulation, positions, filename):
+    '''
+    Writes the triangulation as a Wavefront .obj file (plus a .mtl file with the two colours)
+    that Blender can import: File > Import > Wavefront (.obj).
+    '''
+    up_triangles, down_triangles = triangle_list(triangulation)
+    # Same orientation for all faces, so Blender computes consistent normals:
+    # up triangles are (v, r, apex above), down triangles must be (r, v, apex below)
+    down_triangles = down_triangles[:, [1, 0, 2]]
+
+    material_filename = filename[:-4] + '.mtl' if filename.endswith('.obj') else filename + '.mtl'
+    with open(material_filename, 'w') as material_file:
+        material_file.write('newmtl up\nKd 0.12 0.47 0.71\n')    # blue
+        material_file.write('newmtl down\nKd 1.00 0.50 0.05\n')  # orange
+
+    with open(filename, 'w') as obj_file:
+        obj_file.write(f'mtllib {os.path.basename(material_filename)}\n')
+        for x, y, z in positions:
+            obj_file.write(f'v {x:.6f} {y:.6f} {z:.6f}\n')
+        for material, triangles in (('up', up_triangles), ('down', down_triangles)):
+            obj_file.write(f'usemtl {material}\n')
+            for first_vertex, second_vertex, third_vertex in triangles:
+                obj_file.write(f'f {first_vertex + 1} {second_vertex + 1} {third_vertex + 1}\n')  # .obj counts from 1
+
+
+def plot_triangulation(triangulation, filename=None, do_relaxation=True, obj_filename=None):
     '''
     Plot the triangulation in 3D: up triangles in blue, down triangles in orange.
     With do_relaxation=False the initial positions are shown, otherwise relaxation is applied first.
@@ -76,6 +102,8 @@ def plot_triangulation(triangulation, filename=None, do_relaxation=True):
     positions = initial_positions(triangulation)
     if do_relaxation:
         positions = spring_relaxation(triangulation, positions)
+    if obj_filename is not None:
+        export_obj(triangulation, positions, obj_filename)
     up_triangles, down_triangles = triangle_list(triangulation)
 
     figure = plt.figure(figsize=(8, 8))

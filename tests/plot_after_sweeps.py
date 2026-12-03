@@ -23,7 +23,7 @@ print(f'{number_of_sweeps} sweeps: {total_flips} flips and {total_shifts} shifts
 print(f'Slice lengths: {triangulation.spatial_slice_lengths()}')
 
 plot_triangulation(triangulation, filename='after_sweeps_initial.png', do_relaxation=False)
-plot_triangulation(triangulation, filename='after_sweeps_relaxed.png', do_relaxation=True)
+plot_triangulation(triangulation, filename='after_sweeps_relaxed.png', do_relaxation=True, obj_filename='after_sweeps_relaxed.obj')
 plt.show()
 
 # run with python -m tests.plot_after_sweeps
