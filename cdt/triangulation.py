@@ -1,6 +1,7 @@
 import numpy as np
 from . import moves
 
+
 class Triangulation:
     def __init__(self, N, T):
         ''' Triangulation with N vertices and T time slices. '''

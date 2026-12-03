@@ -2,6 +2,7 @@ import matplotlib.pyplot as plt
 from cdt import Triangulation
 from cdt.visualize import plot_triangulation
 
+
 N = 720
 T = 48
 
