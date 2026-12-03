@@ -3,7 +3,7 @@ from cdt import Triangulation
 from cdt import moves
 from cdt.visualize import plot_triangulation
 
-T = 20
+T = 48
 N = T**2
 number_of_sweeps = 1000   # one sweep = N move attempts
 random_seed = 1

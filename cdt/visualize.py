@@ -2,6 +2,19 @@ import numpy as np
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import os
+import time
+import functools
+
+def timed(function):
+    ''' Decorator that prints how long each call of function takes. '''
+    @functools.wraps(function)
+    def wrapper(*args, **kwargs):
+        start_time = time.perf_counter()
+        result = function(*args, **kwargs)
+        elapsed_time = time.perf_counter() - start_time
+        print(f'{function.__qualname__} took {elapsed_time:.4f} s')
+        return result
+    return wrapper
 
 
 def ordered_slices(triangulation):
@@ -94,6 +107,7 @@ def export_obj(triangulation, positions, filename):
                 obj_file.write(f'f {first_vertex + 1} {second_vertex + 1} {third_vertex + 1}\n')  # .obj counts from 1
 
 
+@timed
 def plot_triangulation(triangulation, filename=None, do_relaxation=True, obj_filename=None):
     '''
     Plot the triangulation in 3D: up triangles in blue, down triangles in orange.
