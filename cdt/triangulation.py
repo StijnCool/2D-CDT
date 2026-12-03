@@ -56,6 +56,8 @@ class Triangulation:
         '''
         L = self.N // self.T
         self.time_location[:] = np.arange(self.N) // L # time_location[v] = v // L
+
+        # Create initial triangulation
         for v in np.arange(self.N):
             t = v // L
             i = v-t*L
@@ -66,6 +68,13 @@ class Triangulation:
             self.left[v] = t*L + (i-1) % L
             self.future[v] = ((t+1) % self.T)*L + i
             self.past[v] = ((t-1) % self.T)*L + (i-1) % L
+
+        # Checkerboard pattern to start with degree 4 vertices
+        for v in np.arange(self.N):
+            t = v // L
+            i = v - t*L
+            if (i + t) % 2 == 1 and moves.flip_is_possible(self.adjacency, self.left, self.right, self.future, self.past, v, 2):
+                moves.apply_flip(self.adjacency, self.left, self.right, self.future, self.past, v, 2)
 
 
     def spatial_slice_lengths(self):

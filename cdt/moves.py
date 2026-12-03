@@ -46,7 +46,7 @@ def apply_flip(adjacency, left, right, future, past, v, flip_type):
         remove_edge(adjacency, right_v, apex)
         add_edge(adjacency, v, new_apex)
         future[right_v] = new_apex
-        past[new_apex] = right_v
+        past[new_apex] = v
     else:
         new_apex = left[apex]
         remove_edge(adjacency, v, apex)
