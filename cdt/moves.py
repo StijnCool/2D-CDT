@@ -67,8 +67,89 @@ def flip_move(adjacency, time_location, T, left, right, future, past):
     return True
 
 
+@njit(cache=True)
+def has_degree_four(right, future, past, v):
+    ''' 
+    Return True if v has degree 4; False otherwise.
+    Degree 4 = 2 spatial + 1 future + 1 past i.e. both arcs of v have length 1.
+    '''
+    return future[v] == future[right[v]] and past[v] == past[right[v]]
+
+
+@njit(cache=True)
+def slice_has_three_verices(right, v):
+    ''' 
+    Returns True if the slice that v is in has three vertices; False otherwise.
+    Slices always have >= 3 vertices, so length 3 is the same as r[r[r[v]]] == v.
+    '''
+    return right[right[right[v]]] == v
+
+
+@njit(cache=True)
+def apply_shift(adjacency, time_location, left, right, future, past, v, w):
+    ''' Deletes w (degree 4, not v or r[v]) and inserts it on the spatial edge v-r[v] '''
+
+    # Delete
+    left_w = left[w]
+    right_w = right[w]
+    remove_edge(adjacency, w, left_w)
+    remove_edge(adjacency, w, right_w)
+    remove_edge(adjacency, w, future[w])
+    remove_edge(adjacency, w, past[w])
+
+    # Stitch
+    right[left_w] = right_w
+    left[right_w] = left_w
+    # future[] and past[] never map to a degree 4 vertex i.e. f[u] =/= w =/= p[u] for all u.
+    add_edge(adjacency, left_w, right_w)
+
+    # Add
+    right_v = right[v]
+    future_apex = future[right_v]
+    past_apex = past[right_v]
+    remove_edge(adjacency, v, right_v)
+    add_edge(adjacency, w, v)
+    add_edge(adjacency, w, right_v)
+    add_edge(adjacency, w, future_apex)
+    add_edge(adjacency, w, past_apex)
+    time_location[w] = time_location[v]
+    left[w] = v
+    right[w] = right_v
+    right[v] = w
+    left[right_v] = w
+    future[w] = future_apex
+    past[w] = past_apex
+
+
+@njit(cache=True)
 def shift_move(adjacency, time_location, T, left, right, future, past):
-    raise NotImplementedError
+    ''' 
+    Pick a uniform vertex v (probability 1/N). On the edge v-r[v] we insert a new vertex, so as an intermediate step we have N+1 vertices. Then delete a uniformly chosen degree-4 vertex w (probability 1/n4, n4 = # degree 4). In practice we drawn until we find a degree-4 vertex, so n4 is never computed explicitly. The intermediate traingulation is never built and w is used as the added vertex. To account for the intermediate traingulation we draw w from N+1 vertices that the intermediated triangulation would have; drawing w as the N+1'th vertex does nothing as this as the situation where we add a vertex and immediately delete it.
+    Returns True if the triangulation changed; False otherwise.
+    '''
+    N = adjacency.shape[0]
+    v = np.random.randint(N)
+    right_v = right[v]
+    future_apex = future[right_v]
+    past_apex = past[right_v]
+
+    # Redraw until we find a succesfull degree-4 vertex w to delete. There are always >0 degree 4 vertices.
+    w = N
+    while True:
+        w = np.random.randint(N+1)
+        if w == N: # The delted vertex is the one we just added.
+            return False
+        if w != future_apex and w != past_apex and has_degree_four(right, future, past, w):
+            break
+
+    if w == v or w == right_v: # This gives the same triangulation.
+        return False
+
+    if time_location[w] != time_location[v] and slice_has_three_verices(right, w): # Keep L>=3.
+        return False
+
+    apply_shift(adjacency, time_location, left, right, future, past, v, w)
+    return True
 
 
 @njit(cache=True)
@@ -77,11 +158,15 @@ def seed(value):
 
 
 @njit(cache=True)
-def sweep(adjacency, time_location, T, left, right, future, past, n_moves):
+def sweep(adjacency, time_location, T, left, right, future, past, n_moves, shift_fraction=0.5):
     ''' Do n_moves attempts at performing a move. Returns the number of flips and shifts perfromed. '''
     flips_done = 0
     shifts_done = 0
     for _ in range(n_moves):
-        if flip_move(adjacency, time_location, T, left, right, future, past):
-            flips_done += 1
+        if np.random.random() < shift_fraction:
+            if shift_move(adjacency, time_location, T, left, right, future, past):
+                shifts_done += 1
+        else:
+            if flip_move(adjacency, time_location, T, left, right, future, past):
+                flips_done += 1
     return flips_done, shifts_done

@@ -33,7 +33,7 @@ def ordered_slices(triangulation):
     return slices
 
 
-def initial_positions(triangulation, torus_radius_scale = 5):
+def initial_positions(triangulation, torus_radius_scale = 2):
     ''' Before relaxation we start with the triangulation bent in the shape of a torus with circumference L_t for slice t. '''
     slices = ordered_slices(triangulation)
     slice_lengths = triangulation.spatial_slice_lengths()
@@ -51,7 +51,7 @@ def initial_positions(triangulation, torus_radius_scale = 5):
     return positions
 
 
-def spring_relaxation(triangulation, starting_positions, number_of_steps=2000, step_size=0.02, spring_strength=1.0, repulsion_strength=0.05, repulsion_cutoff=3.0):
+def spring_relaxation(triangulation, starting_positions, number_of_steps=4000, step_size=0.02, spring_strength=1.0, repulsion_strength=0.05, repulsion_cutoff=3.0):
     ''' 
     Uses spring relaxation algorithm to attempt equal edge lengths. 
     Now uses a k-d tree to make physics updates local.
