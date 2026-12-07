@@ -4,6 +4,7 @@ from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 import os
 import time
 import functools
+from scipy.spatial import cKDTree
 
 def timed(function):
     ''' Decorator that prints how long each call of function takes. '''
@@ -50,8 +51,11 @@ def initial_positions(triangulation, torus_radius_scale = 5):
     return positions
 
 
-def spring_relaxation(triangulation, starting_positions, number_of_steps=2000, step_size=0.02, spring_strength=1.0, repulsion_strength=0.05):
-    ''' Uses spring relaxation algorithm to attempt equal edge lengths. '''
+def spring_relaxation(triangulation, starting_positions, number_of_steps=2000, step_size=0.02, spring_strength=1.0, repulsion_strength=0.05, repulsion_cutoff=3.0):
+    ''' 
+    Uses spring relaxation algorithm to attempt equal edge lengths. 
+    Now uses a k-d tree to make physics updates local.
+    '''
     positions = starting_positions.copy()
     v1s, v2s = np.nonzero(np.triu(triangulation.adjacency)) # get every edge exactly once by considering only the upper triangle of the adjacency matrix
     for step in range(number_of_steps):
@@ -65,9 +69,12 @@ def spring_relaxation(triangulation, starting_positions, number_of_steps=2000, s
         np.add.at(forces, v2s, -spring_forces)
 
         # 1/r^2 repulsion between vertices
-        distance_vectors = positions[:, None, :] - positions[None, :, :]
-        squared_distances = (distance_vectors ** 2).sum(axis=2) + np.eye(triangulation.N) # add np.eye = identity matrix to avoid 0/0 on diagonal
-        forces += repulsion_strength * (distance_vectors / squared_distances[:, :, None] ** 1.5).sum(axis=1)
+        close_pairs = cKDTree(positions).query_pairs(repulsion_cutoff, output_type='ndarray')
+        distance_vectors = positions[close_pairs[:, 0]] - positions[close_pairs[:, 1]]
+        squared_distances = (distance_vectors ** 2).sum(axis=1)
+        repulsion_forces = repulsion_strength * distance_vectors / squared_distances[:, None] ** 1.5
+        np.add.at(forces, close_pairs[:, 0], repulsion_forces)
+        np.add.at(forces, close_pairs[:, 1], -repulsion_forces)
 
         positions += step_size * forces
     return positions
