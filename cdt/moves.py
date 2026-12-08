@@ -97,11 +97,10 @@ def apply_shift(adjacency, time_location, left, right, future, past, v, w):
     remove_edge(adjacency, w, future[w])
     remove_edge(adjacency, w, past[w])
 
-    # Stitch
+    # Stitch 1
     right[left_w] = right_w
     left[right_w] = left_w
     # future[] and past[] never map to a degree 4 vertex i.e. f[u] =/= w =/= p[u] for all u.
-    add_edge(adjacency, left_w, right_w)
 
     # Add
     right_v = right[v]
@@ -119,6 +118,9 @@ def apply_shift(adjacency, time_location, left, right, future, past, v, w):
     left[right_v] = w
     future[w] = future_apex
     past[w] = past_apex
+
+    # Stitch 2
+    add_edge(adjacency, left_w, right_w)
 
 
 @njit(cache=True)
