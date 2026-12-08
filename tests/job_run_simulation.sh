@@ -12,7 +12,7 @@ read N T SEED SWEEPS_PER_MEASUREMENT <<< $(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p
 # Each job gets its own numba cache, so jobs compiling at the same time never write the same cache files.
 export NUMBA_CACHE_DIR=/tmp/numba_cache_${SLURM_JOB_ID}
 
-# (activate your python environment here, e.g. conda activate cdt)
+source ~/cdt-venv/bin/activate
 
 mkdir -p data
 python -m tests.run_simulation --N $N --T $T --seed $SEED --sweeps_per_measurement $SWEEPS_PER_MEASUREMENT --output data/cdt_N${N}_T${T}_seed${SEED}.h5 --resume
