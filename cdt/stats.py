@@ -2,9 +2,15 @@ import numpy as np
 
 
 def sample_autocovariance(series, maximum_time):
-    ''' Sample autocovariance of the series for t = 0, 1, ..., maximum_time-1. '''
+    ''' 
+    Sample autocovariance of the series for t = 0, 1, ..., maximum_time-1. 
+    Updated version which uses FFT
+    '''
     shifted_series = series - np.mean(series)
-    return np.array([np.dot(shifted_series[:len(series)-t], shifted_series[t:]) / (len(series)-t) for t in range(maximum_time)])
+    length = len(series)
+    fourier = np.fft.rfft(shifted_series, 2 * length)
+    sums_over_pairs = np.fft.irfft(fourier * np.conj(fourier), 2 * length)[:maximum_time] # sum_s x[s] x[s+t] for every t; this is the inverse FFT of |FFT(x)|^2
+    return sums_over_pairs / (length - np.arange(maximum_time))
 
 
 def find_autocorrelation_time(autocovariance):

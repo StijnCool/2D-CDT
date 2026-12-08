@@ -14,7 +14,7 @@ parser = argparse.ArgumentParser(description='Run 2D CDT on the torus and store 
 parser.add_argument('--N', type=int, required=True, help='number of vertices')
 parser.add_argument('--T', type=int, required=True, help='number of time slices')
 parser.add_argument('--equilibration_factor', type=int, default=20, help='number of equilibration measurements = equilibration_factor * tau')
-parser.add_argument('--number_of_measurements', type=int, default=10000, help='measurements after equilibration')
+parser.add_argument('--independent_measurements', type=int, default=500, help='usable measurements after equilibration, in units of tau')
 parser.add_argument('--block_size', type=int, default=1000, help='number of measurements between recalculating and checking tau')
 parser.add_argument('--sweeps_per_measurement', type=int, default=1)
 parser.add_argument('--shift_fraction', type=float, default=0.5, help='probability that an attempted move is a shift insteda of a flip')
@@ -69,7 +69,7 @@ The first (equilibration_factor * tau) measurements count as equilibriation.
 We stop the simulation when:
     (1) (equilibration_factor * tau) is less then half of the measurements, so the second half of the measurements is equilibriated, which is what tau is calculated from, so this value of tau is to be trusted.
     AND
-    (2) the number of measurements is at least (number_of_measurements measurements + equilibration_factor * tau).
+    (2) the number of measurements is at least (number_of_measurements measurements + independent_measurements * tau).
 As observables to base tau on we can use one of the Fourier modes L_k of L_t:
     L_k = Σ_t L_t · e^(2πi k t / T), k = 0, 1, …, T-1
     k=0 : Σ_t L_t = N, the total volume, fixed.
@@ -97,7 +97,7 @@ while True:
     print(f'{number_measured} measurements, tau = {tau} measurements, equilibration = {equilibration_measurements} measurements', flush=True)
 
     # Check if both conditions to end the simulation are satisfied; declared as variable so it can be accessed outide while loop.
-    is_finished = equilibration_measurements <= number_measured // 2 and number_measured - equilibration_measurements >= arguments.number_of_measurements
+    is_finished = equilibration_measurements <= number_measured // 2 and number_measured - equilibration_measurements >= arguments.independent_measurements * tau
     write_output(is_finished)
     if is_finished:
         break
