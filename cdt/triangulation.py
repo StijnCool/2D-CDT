@@ -162,6 +162,6 @@ class Triangulation:
             raise AssertionError(f'Euler characteristic not 0: {number_of_edges} edges, expected 3N = {3*self.N}.')
 
 
-    def perform_sweep(self, n_moves):
+    def perform_sweep(self, n_moves, shift_fraction=0.5):
         ''' Perfoms a single sweep of n_moves moves on the configuration. '''
-        return moves.sweep(self.adjacency, self.time_location, self.T, self.left, self.right, self.future, self.past, n_moves)
+        return moves.sweep(self.adjacency, self.time_location, self.T, self.left, self.right, self.future, self.past, n_moves, shift_fraction)
