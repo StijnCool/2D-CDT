@@ -30,7 +30,7 @@ def load_triangulation(file, group_name='triangulation'):
     group = file[group_name]
     triangulation = Triangulation(int(group.attrs['N']), int(group.attrs['T']))
     for label in ['time_location', 'left', 'right', 'future', 'past']:
-        getattr(triangulation, label)[:] = group[name][:]
+        getattr(triangulation, label)[:] = group[label][:]
     rebuild_adjacency(triangulation)
     triangulation.check_consistency()
     return triangulation
