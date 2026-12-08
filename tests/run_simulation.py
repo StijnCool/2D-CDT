@@ -69,7 +69,7 @@ The first (equilibration_factor * tau) measurements count as equilibriation.
 We stop the simulation when:
     (1) (equilibration_factor * tau) is less then half of the measurements, so the second half of the measurements is equilibriated, which is what tau is calculated from, so this value of tau is to be trusted.
     AND
-    (2) the number of measurements is at least (number_of_measurements measurements + independent_measurements * tau).
+    (2) the number of usable measurements after the equilibration is at least independent_measurements * tau.
 As observables to base tau on we can use one of the Fourier modes L_k of L_t:
     L_k = Σ_t L_t · e^(2πi k t / T), k = 0, 1, …, T-1
     k=0 : Σ_t L_t = N, the total volume, fixed.
