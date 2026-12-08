@@ -2,7 +2,7 @@
 #SBATCH --job-name=cdt
 #SBATCH --partition=hefstud
 #SBATCH --array=0-27%4
-#SBATCH --time=12:00:00
+#SBATCH --time=24:00:00
 #SBATCH --mem=2G
 #SBATCH --output=logs/cdt_%A_%a.out
 
