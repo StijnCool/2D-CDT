@@ -6,6 +6,9 @@
 #SBATCH --mem=2G
 #SBATCH --output=logs/cdt_%A_%a.out
 
+cd ~/2D-CDT
+source ~/cdt-venv/bin/activate
+
 # Line SLURM_ARRAY_TASK_ID of parameters.txt (counted from 0) holds N, T and seed for this run.
 read N T SEED SWEEPS_PER_MEASUREMENT <<< $(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" tests/parameters.txt)
 
